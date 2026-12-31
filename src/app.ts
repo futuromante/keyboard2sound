@@ -1,6 +1,6 @@
 import { Accompaniment, AudioEngine, DRUMS, INSTRUMENTS, RHYTHMS, drumNote } from "./audio.js";
 import { decodeMidi, decodeScore, encodeMidi, encodeScore, exportText, importText } from "./formats.js";
-import { KEYS } from "./keyboard.js";
+import { KEYS, OCTAVES } from "./keyboard.js";
 import type { Note, Take } from "./model.js";
 import { renderScore } from "./notation.js";
 
@@ -10,6 +10,8 @@ function byId<T extends HTMLElement>(id: string): T {
 
 const line = byId<HTMLInputElement>("line");
 const piano = byId("piano");
+const octaveDown = byId<HTMLButtonElement>("octave-down");
+const octaveUp = byId<HTMLButtonElement>("octave-up");
 const score = byId("score");
 const instrument = byId<HTMLSelectElement>("instrument");
 const rhythm = byId<HTMLSelectElement>("rhythm");
@@ -40,9 +42,10 @@ let muted = false;
 let scoreWidth = -1;
 let lastFrame = 0;
 let notationPending = true;
+let firstOctave: number = OCTAVES.initial;
 
 type Voice = ReturnType<AudioEngine["start"]>;
-type PlayingKey = { index: number; note: Note; voice?: Voice };
+type PlayingKey = { note: Note; voice?: Voice };
 type Replay = {
   take: Take;
   origin: number;
@@ -54,7 +57,7 @@ const active = new Map<string, PlayingKey>();
 let replay: Replay | undefined;
 let playbackRequest = 0;
 let pendingTake: Take | undefined;
-let replayKeys = new Set<number>();
+let replayNotes = new Set<Note>();
 
 const currentInstrument = () => INSTRUMENTS.find(item => item.id === instrument.value) ?? INSTRUMENTS[0];
 const bpm = () => Math.min(240, Math.max(40, Number(tempo.value) || 108));
@@ -73,18 +76,92 @@ addOptions(rhythm, RHYTHMS);
 
 function updateKeys() {
   const percussion = currentInstrument().channel === 9;
-  const activeIndexes = new Set(Array.from(active.values(), item => item.index));
+  const activePitches = new Set(Array.from(active.values(), item => item.note)
+    .filter(note => (note.channel === 9) === percussion).map(note => note.pitch));
+  const replayPitches = new Set(Array.from(replayNotes)
+    .filter(note => (note.channel === 9) === percussion).map(note => note.pitch));
   for (const key of KEYS) {
     const button = keyButtons.get(key.index)!;
     const label = button.querySelector(".key-label")?.textContent;
-    const note = percussion ? DRUMS[key.index].name : key.name;
-    button.dataset.active = String(activeIndexes.has(key.index));
-    button.dataset.replay = String(replayKeys.has(key.index));
-    button.querySelector(".note-label")!.textContent = percussion ? String(drumNote(key.index)) : note;
-    button.setAttribute("aria-label", note + " · " + label);
-    button.title = note + " · " + label;
+    const name = percussion ? DRUMS[key.index].name : key.name + (firstOctave + key.octave);
+    const pitch = percussion ? drumNote(key.index) : transposedPitch(key);
+    button.dataset.active = String(activePitches.has(pitch));
+    button.dataset.replay = String(replayPitches.has(pitch));
+    button.querySelector(".note-label")!.textContent = percussion ? String(pitch) : name;
+    button.setAttribute("aria-label", name + " · " + label);
+    button.title = name + " · " + label;
   }
 }
+
+function transposedPitch(key: (typeof KEYS)[number]) {
+  return key.pitch + (firstOctave - OCTAVES.initial) * 12;
+}
+
+function updateRegister() {
+  const percussion = currentInstrument().channel === 9;
+  byId("octave-range").textContent = percussion ? "Percusión" : `Do${firstOctave}–Si${firstOctave + 1}`;
+  byId("octave-first").textContent = percussion ? "Kit MIDI 36–47" : `Do${firstOctave} — Si${firstOctave}`;
+  byId("octave-second").textContent = percussion ? "Kit MIDI 48–59" : `Do${firstOctave + 1} — Si${firstOctave + 1}`;
+  piano.setAttribute("aria-label", percussion ? "Kit de percusión General MIDI" : `Piano de Do${firstOctave} a Si${firstOctave + 1}`);
+  octaveDown.disabled = percussion || firstOctave === OCTAVES.first;
+  octaveUp.disabled = percussion || firstOctave === OCTAVES.last - 1;
+  updateKeys();
+}
+
+function shiftOctave(step: number) {
+  if (currentInstrument().channel === 9) return;
+  firstOctave = Math.max(OCTAVES.first, Math.min(OCTAVES.last - 1, firstOctave + step));
+  updateRegister();
+}
+
+for (const [button, step] of [[octaveDown, -1], [octaveUp, 1]] as const) {
+  button.addEventListener("pointerdown", event => {
+    if (event.pointerType === "mouse" && document.activeElement === line) event.preventDefault();
+  });
+  button.addEventListener("click", () => {
+    shiftOctave(step);
+    if (button.disabled && document.activeElement === button) {
+      (step === -1 ? octaveUp : octaveDown).focus();
+    }
+  });
+}
+
+byId("player").addEventListener("keydown", event => {
+  const target = event.target;
+  if (!(target instanceof HTMLElement)) return;
+  const direction = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+  if (!direction || !event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.isComposing) return;
+  if (target !== line && !piano.contains(target) && target !== octaveDown && target !== octaveUp) return;
+  if (currentInstrument().channel === 9) return;
+  event.preventDefault();
+  if (!event.repeat) shiftOctave(direction);
+});
+
+const tabs = [byId<HTMLButtonElement>("tab-player"), byId<HTMLButtonElement>("tab-about")];
+const panels = [byId("player"), byId("about")];
+function selectTab(index: number) {
+  tabs.forEach((tab, i) => {
+    tab.setAttribute("aria-selected", String(i === index));
+    tab.tabIndex = i === index ? 0 : -1;
+    panels[i].hidden = i !== index;
+  });
+}
+tabs.forEach((tab, index) => {
+  tab.addEventListener("click", () => selectTab(index));
+  tab.addEventListener("keydown", event => {
+    let next: number;
+    switch (event.key) {
+      case "ArrowLeft":
+      case "ArrowRight": next = 1 - index; break;
+      case "Home": next = 0; break;
+      case "End": next = tabs.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    selectTab(next);
+    tabs[next].focus();
+  });
+});
 
 async function enableAudio() {
   try {
@@ -114,8 +191,8 @@ function playKey(id: string, index: number, time: number) {
   const key = KEYS[index];
   const { program, channel } = currentInstrument();
   const start = fromStart(time);
-  const note: Note = { pitch: channel === 9 ? drumNote(index) : key.pitch, start, end: start + 1, velocity: 97, program, channel };
-  const playing: PlayingKey = { index, note };
+  const note: Note = { pitch: channel === 9 ? drumNote(index) : transposedPitch(key), start, end: start + 1, velocity: 97, program, channel };
+  const playing: PlayingKey = { note };
   active.set(id, playing);
   captured.push(note);
   if (engine.state === "running") {
@@ -326,7 +403,7 @@ function stopReplay(rebuild = true) {
   pendingTake = undefined;
   for (const item of replay?.scheduled ?? []) item.voice.stop();
   replay = undefined;
-  replayKeys.clear();
+  replayNotes.clear();
   updateKeys();
   if (rebuild) renderTakes();
 }
@@ -360,27 +437,23 @@ function replayStep() {
     replay.scheduled.push({ note, voice });
   }
   replay.scheduled = replay.scheduled.filter(item => item.note.end + 1200 > now);
-  const illuminated = new Set<number>();
-  for (const { note } of replay.scheduled) {
-    if (now < note.start || now >= note.end) continue;
-    const index = note.channel === 9 ? DRUMS.findIndex(drum => drum.note === note.pitch) : note.pitch - 60;
-    if (index >= 0 && index < KEYS.length) illuminated.add(index);
-  }
-  if (illuminated.size !== replayKeys.size || Array.from(illuminated).some(index => !replayKeys.has(index))) {
-    replayKeys = illuminated;
+  const illuminated = new Set(replay.scheduled.map(item => item.note)
+    .filter(note => now >= note.start && now < note.end));
+  if (illuminated.size !== replayNotes.size || Array.from(illuminated).some(note => !replayNotes.has(note))) {
+    replayNotes = illuminated;
     updateKeys();
   }
   if (now >= replay.take.duration) {
     // Let the last envelopes decay naturally.
     replay = undefined;
-    replayKeys.clear();
+    replayNotes.clear();
     updateKeys();
     renderTakes();
   }
 }
 
 function scoreFrame(time: number) {
-  if ((notationPending || (showingLive && active.size > 0)) && time - lastFrame >= 45) {
+  if (score.clientWidth > 0 && (notationPending || (showingLive && active.size > 0)) && time - lastFrame >= 45) {
     const saved = !showingLive && selected;
     byId("score-title").textContent = saved ? "Toma " + (takes.indexOf(saved) + 1) : "En vivo";
     byId("live").hidden = !saved;
@@ -406,7 +479,7 @@ function updateRhythm() {
 
 audio.addEventListener("click", () => {
   void enableAudio();
-  if (!matchMedia("(pointer: coarse)").matches) line.focus();
+  if (!panels[0].hidden && !matchMedia("(pointer: coarse)").matches) line.focus();
 });
 byId("finish").addEventListener("click", event => finishTake(eventTime(event)));
 byId("live").addEventListener("click", () => {
@@ -421,7 +494,7 @@ tempo.addEventListener("input", () => {
 });
 tempo.addEventListener("change", () => { tempo.value = String(bpm()); });
 grid.addEventListener("change", requestScore);
-instrument.addEventListener("change", updateKeys);
+instrument.addEventListener("change", updateRegister);
 rhythm.addEventListener("change", () => { if (playingRhythm) accompaniment.start(rhythm.value, bpm()); });
 rhythmPlay.addEventListener("click", async () => {
   const request = ++rhythmRequest;
@@ -496,5 +569,5 @@ byId("export").addEventListener("click", () => {
 });
 
 updateVolume();
-updateKeys();
+updateRegister();
 renderTakes();

@@ -99,6 +99,8 @@ try {
 
   await page.locator("#instrument").selectOption("drums");
   assert.match(await page.locator('[data-code="KeyQ"]').getAttribute("aria-label"), /Bombo/);
+  assert.equal(await page.locator("#octave-range").textContent(), "Percusión");
+  assert.ok(await page.locator("#octave-up").isDisabled());
   await page.locator('[data-code="KeyQ"]').click();
   await page.locator("#finish").click();
   const rhythm = page.locator("#rhythm");
@@ -153,6 +155,45 @@ try {
   assert.equal(await active.count(), 0);
   await page.keyboard.up("u");
 
+  await page.keyboard.press("Enter");
+  const register = page.locator("#octave-range");
+  assert.equal(await register.textContent(), "Do4–Si5");
+  await page.keyboard.down("q");
+  await page.keyboard.press("Control+ArrowRight");
+  assert.equal(await register.textContent(), "Do5–Si6");
+  assert.equal(await line.inputValue(), "q");
+  await wait(175);
+  await page.keyboard.up("q");
+  await page.keyboard.press("q");
+  await page.keyboard.press("Control+ArrowRight");
+  assert.equal(await register.textContent(), "Do6–Si7");
+  await page.keyboard.press("Control+ArrowRight");
+  assert.equal(await register.textContent(), "Do6–Si7");
+  assert.ok(await page.locator("#octave-up").isDisabled());
+  await page.keyboard.press("m");
+  for (let i = 0; i < 7; i++) await page.keyboard.press("Control+ArrowLeft");
+  assert.equal(await register.textContent(), "Do0–Si1");
+  assert.ok(await page.locator("#octave-down").isDisabled());
+  await page.locator('[data-code="KeyQ"]').click();
+  assert.equal(await line.inputValue(), "qqm");
+
+  await page.getByRole("tab", { name: "Sobre el proyecto" }).click();
+  assert.ok(await page.getByRole("heading", { name: "Cómo está hecho" }).isVisible());
+  assert.equal(await line.isVisible(), false);
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(await page.getByRole("tab", { name: "Piano" }).getAttribute("aria-selected"), "true");
+  assert.equal(await line.inputValue(), "qqm");
+  assert.equal(await register.textContent(), "Do0–Si1");
+  await page.locator("#finish").click();
+  await page.locator("#format").selectOption("sbp");
+  const registerDownload = page.waitForEvent("download");
+  await page.locator("#export").click();
+  const registerFile = await registerDownload;
+  const registerTake = decodeScore((await readFile(await registerFile.path())).toString());
+  assert.equal(registerTake.text, "qqm");
+  assert.deepEqual(registerTake.notes.map(note => note.pitch), [60, 72, 107, 12]);
+  assert.ok(registerTake.notes[0].end - registerTake.notes[0].start >= 150);
+
   const mobile = await browser.newPage({ viewport: { width: 320, height: 840 }, hasTouch: true, isMobile: true });
   mobile.on("pageerror", error => errors.push(error.message));
   await mobile.addInitScript(() => {
@@ -170,6 +211,8 @@ try {
   await mobile.evaluate(() => window.dispatchEvent(new Event("change-test-layout")));
   await mobile.getByRole("button", { name: "Do4 · Q", exact: true }).waitFor();
   await mobile.locator("#audio").tap();
+  await mobile.locator("#octave-down").tap();
+  await mobile.getByRole("button", { name: "Do3 · Q", exact: true }).waitFor();
   await mobile.locator('[data-code="KeyW"]').tap();
   await mobile.locator("#finish").tap();
   assert.equal(await mobile.locator("#take-count").textContent(), "1");
@@ -230,7 +273,7 @@ try {
   await page.locator("#piano button").nth(23).waitFor();
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
-  console.log("OK · Chromium: build HTTP en /dist/, teclado y acordes, replay concurrente, controles, tres formatos, cambio de distribución simulado, toque móvil, partitura multilínea y servidor de desarrollo.");
+  console.log("OK · Chromium: build HTTP en /dist/, teclado y acordes, ocho octavas, pestañas, replay concurrente, controles, tres formatos, cambio de distribución simulado, toque móvil, partitura multilínea y servidor de desarrollo.");
 } finally {
   await browser?.close();
   staticServer.child.kill();

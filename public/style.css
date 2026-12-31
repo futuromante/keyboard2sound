@@ -106,3 +106,26 @@ footer { border-top: 1px solid var(--line); padding: .85rem 0 1.2rem; display: f
   .mark { width: 30px; height: 30px; }
   .pill { font-size: .82rem; padding-inline: .6rem; }
 }
+
+.view-tabs { display: flex; gap: .4rem; margin-top: .75rem; border-bottom: 1px solid var(--line); }
+.view-tabs button { border-radius: 7px 7px 0 0; background: transparent; border-width: 0 0 2px; color: var(--muted); }
+.view-tabs button[aria-selected="true"] { color: var(--accent-dark); border-color: var(--accent); }
+.register { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; margin-bottom: .62rem; }
+.register-label { font-size: .76rem; font-weight: 700; }
+.register button { padding: .15rem .45rem; min-width: 36px; min-height: 34px; }
+.register output { padding: .2rem .3rem; min-width: 6.7rem; text-align: center; font-weight: 650; font-size: .85rem; }
+.register-shortcut { margin-left: .3rem; color: var(--muted); font-size: .74rem; }
+.register-shortcut kbd { font-size: .92em; }
+.about-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1rem; align-items: start; }
+.about-grid p, .about-grid dd, .about-license { color: var(--muted); }
+.about-grid p { margin: .75rem 0 0; }
+.about-grid dl { margin: .75rem 0 0; }
+.about-grid dt { font-weight: 700; }
+.about-grid dd { margin: .2rem 0 .75rem; }
+.about-grid dd:last-child { margin-bottom: 0; }
+.about-license { font-size: .82rem; }
+@media (max-width: 710px) {
+  .about-grid { grid-template-columns: minmax(0, 1fr); }
+  .register-shortcut { display: none; }
+  .register button { min-height: 40px; }
+}

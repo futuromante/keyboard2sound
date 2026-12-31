@@ -12,7 +12,13 @@ Si tenés el paquete de entrega, extraelo y entrá en `soundboard-piano`. Incluy
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-Abrí [http://localhost:8080](http://localhost:8080). En Windows, usá `py -3` en lugar de `python3` si instalaste el lanzador de Python. Desde un clon o si cambiás el código, instalá Node.js 22 o posterior con npm y ejecutá:
+Abrí [http://localhost:8080](http://localhost:8080). En Windows PowerShell, el comando habitual es:
+
+```powershell
+python -m http.server 8080 --bind 127.0.0.1 --directory dist
+```
+
+También podés usar `py -3` si instalaste el lanzador de Python. Desde un clon o si cambiás el código, instalá Node.js 22 o posterior con npm y ejecutá:
 
 ```sh
 npm ci
@@ -40,6 +46,12 @@ En un celular conectado a la misma red privada, serví el build con `python3 -m 
 3. Usá **Enter** o **Guardar toma** para cerrar la línea. Enter sobre una línea vacía sin notas se ignora. Elegí una toma de la lista para ver su partitura. Volvé a la interpretación con **Volver a la toma en vivo** o tocando una nota.
 4. Usá **Reproducir** para escuchar una toma. Podés seguir escribiendo y tocando. **Detener** o **Escape** desde Línea en vivo detienen el replay.
 5. Ajustá el ritmo, el tempo y el volumen del acompañamiento. **Silenciar** baja a cero su bus de audio y mantiene el pulso. La toma guarda tus notas y el programa elegido en cada ataque. Exportá antes de recargar o cerrar.
+
+### Registro y pestaña del proyecto
+
+Se ven dos octavas a la vez. Con **−** y **+**, o con **Ctrl+←** y **Ctrl+→** desde Línea en vivo o el piano, podés desplazarlas de a una octava. El rango completo va de Do0 a Si7, con inicio en Do4–Si5. Si sostenés una nota mientras cambiás el registro, conserva su altura y se suelta con la misma tecla. El kit de batería mantiene sus números MIDI 36–59. Los archivos TXT se siguen interpretando en el registro inicial. Usá MIDI o SBP para guardar la altura exacta de una toma.
+
+La pestaña **Sobre el proyecto** incluye una práctica y explica las decisiones técnicas. Podés volver al piano con la toma en curso.
 
 ### Distribución del teclado
 

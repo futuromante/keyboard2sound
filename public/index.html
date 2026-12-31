@@ -19,68 +19,108 @@
     <button id="audio" class="pill primary" type="button"><span class="signal" aria-hidden="true"></span><span id="audio-label">Activar audio</span></button>
   </header>
   <main>
-    <div class="intro">
-      <p class="eyebrow">CUADERNO DE INTERPRETACIÓN</p>
-      <h1>De las teclas<br class="compact-break"> al pentagrama<span>.</span></h1>
-      <p>Tocá, escribí y escuchá cómo queda tu interpretación.</p>
+    <div class="view-tabs" role="tablist" aria-label="SoundBoard Piano">
+      <button type="button" id="tab-player" role="tab" aria-controls="player" aria-selected="true">Piano</button>
+      <button type="button" id="tab-about" role="tab" aria-controls="about" aria-selected="false" tabindex="-1">Sobre el proyecto</button>
     </div>
-    <div class="workspace">
-      <div class="studio">
-        <section class="card instrument" aria-label="Piano">
-          <div class="toolbar instrument-bar">
-            <label>Instrumento <select id="instrument"></select></label>
-            <label>Tempo <span class="field number-field"><input id="tempo" type="number" inputmode="numeric" min="40" max="240" value="108"><small>BPM</small></span></label>
-            <label>Cuantización <select id="subdivision"><option value="2">Corcheas</option><option value="4" selected>Semicorcheas</option></select></label>
-          </div>
-          <div class="keyboard-case">
-            <div class="octaves" aria-hidden="true"><span>Do4 — Si4</span><span>Do5 — Si5</span></div>
-            <div class="piano" id="piano" role="group" aria-label="Dos octavas de piano"></div>
-          </div>
-          <div class="capture">
-            <label for="line">Línea en vivo</label>
-            <div class="capture-row">
-              <input id="line" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribí o tocá desde acá" aria-describedby="capture-hint">
-              <button id="finish" class="outline" type="button">Guardar toma <kbd>↵</kbd></button>
+    <section id="player" role="tabpanel" aria-labelledby="tab-player">
+      <div class="intro">
+        <p class="eyebrow">CUADERNO DE INTERPRETACIÓN</p>
+        <h1>De las teclas<br class="compact-break"> al pentagrama<span>.</span></h1>
+        <p>Tocá, escribí y escuchá cómo queda tu interpretación.</p>
+      </div>
+      <div class="workspace">
+        <div class="studio">
+          <section class="card instrument" aria-label="Piano">
+            <div class="toolbar instrument-bar">
+              <label>Instrumento <select id="instrument"></select></label>
+              <label>Tempo <span class="field number-field"><input id="tempo" type="number" inputmode="numeric" min="40" max="240" value="108"><small>BPM</small></span></label>
+              <label>Cuantización <select id="subdivision"><option value="2">Corcheas</option><option value="4" selected>Semicorcheas</option></select></label>
             </div>
-            <p id="capture-hint">Las letras y los números del piano también tocan notas.</p>
-          </div>
+            <div class="register" role="group" aria-label="Registro del teclado">
+              <span class="register-label">Octavas</span>
+              <button class="outline" id="octave-down" type="button" aria-label="Bajar una octava" aria-keyshortcuts="Control+ArrowLeft" title="Bajar una octava (Ctrl+←)">−</button>
+              <output id="octave-range" aria-label="Registro visible" aria-live="polite" aria-atomic="true">Do4–Si5</output>
+              <button class="outline" id="octave-up" type="button" aria-label="Subir una octava" aria-keyshortcuts="Control+ArrowRight" title="Subir una octava (Ctrl+→)">+</button>
+              <span class="register-shortcut"><kbd>Ctrl</kbd> + <kbd>←</kbd> / <kbd>→</kbd></span>
+            </div>
+            <div class="keyboard-case">
+              <div class="octaves" aria-hidden="true"><span id="octave-first">Do4 — Si4</span><span id="octave-second">Do5 — Si5</span></div>
+              <div class="piano" id="piano" role="group" aria-label="Dos octavas de piano"></div>
+            </div>
+            <div class="capture">
+              <label for="line">Línea en vivo</label>
+              <div class="capture-row">
+                <input id="line" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribí o tocá desde acá" aria-describedby="capture-hint">
+                <button id="finish" class="outline" type="button">Guardar toma <kbd>↵</kbd></button>
+              </div>
+              <p id="capture-hint">Las letras y los números del piano también tocan notas.</p>
+            </div>
+          </section>
+          <section class="card sheet" aria-labelledby="score-title">
+            <div class="section-heading">
+              <div><p class="eyebrow">PARTITURA</p><h2 id="score-title">En vivo</h2></div>
+              <button id="live" class="outline" type="button" hidden>Volver a la toma en vivo</button>
+            </div>
+            <div id="score" class="score" aria-label="Pentagrama"></div>
+          </section>
+        </div>
+        <aside class="side" aria-label="Acompañamiento y tomas">
+          <section class="card panel">
+            <div class="section-heading"><h2>Acompañamiento</h2></div>
+            <label>Ritmo <select id="rhythm"></select></label>
+            <div class="rhythm-buttons">
+              <button id="rhythm-play" class="primary" type="button">Arrancar</button>
+              <button id="mute" class="outline" type="button" aria-pressed="false">Silenciar</button>
+            </div>
+            <label class="volume-label" for="volume">Volumen <output id="volume-value" for="volume">45%</output></label>
+            <input id="volume" type="range" min="0" max="100" value="45">
+          </section>
+          <section class="card panel take-panel" aria-labelledby="takes-title">
+            <div class="section-heading"><h2 id="takes-title">Tomas</h2><span class="count" id="take-count" aria-label="Cantidad de tomas">0</span></div>
+            <p id="empty-takes" class="empty">Guardá una línea para volver a verla o reproducirla.</p>
+            <ol id="takes"></ol>
+            <div class="files">
+              <label>Formato <select id="format"><option value="txt">Texto · .txt</option><option value="mid">MIDI · .mid</option><option value="sbp">Partitura · .sbp</option></select></label>
+              <div class="file-actions">
+                <button id="import" class="outline" type="button">Importar</button>
+                <button id="export" class="outline" type="button" disabled>Exportar</button>
+              </div>
+              <input type="file" id="file" hidden>
+              <p id="file-hint">Texto exporta todas las tomas. MIDI y partitura usan la toma seleccionada.</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+      <p id="status" role="status" class="status"></p>
+    </section>
+    <section id="about" role="tabpanel" aria-labelledby="tab-about" tabindex="0" hidden>
+      <div class="intro">
+        <h1>Sobre el proyecto<span>.</span></h1>
+        <p>SoundBoard Piano es un proyecto pedagógico y de código abierto para explorar cómo se relacionan lo que tocás, lo que escuchás y lo que leés en una partitura.</p>
+      </div>
+      <div class="about-grid">
+        <section class="card panel">
+          <h2>Probalo al piano</h2>
+          <p>En <strong>Línea en vivo</strong>, tocá <kbd>Q</kbd>, <kbd>E</kbd> y <kbd>T</kbd> primero de a una y después juntas. Bajo el instrumento Piano, en el registro inicial, vas a oír Do, Mi y Sol. En la partitura podés comparar el arpegio con el acorde.</p>
+          <p>Repetí las teclas con una pausa o sosteniendo la última nota. Después subí una octava con <kbd>Ctrl</kbd> + <kbd>→</kbd>. El texto sigue usando las mismas letras y el pentagrama registra el cambio de ritmo y de altura. Con <kbd>Enter</kbd> podés guardar y comparar las tomas.</p>
         </section>
-        <section class="card sheet" aria-labelledby="score-title">
-          <div class="section-heading">
-            <div><p class="eyebrow">PARTITURA</p><h2 id="score-title">En vivo</h2></div>
-            <button id="live" class="outline" type="button" hidden>Volver a la toma en vivo</button>
-          </div>
-          <div id="score" class="score" aria-label="Pentagrama"></div>
+        <section class="card panel">
+          <h2>Cómo está hecho</h2>
+          <dl>
+            <dt>TypeScript, HTML y CSS</dt>
+            <dd>TypeScript comprueba los tipos de las notas y los tiempos. HTML y CSS hacen que la interfaz funcione en escritorio y celular. Se sirve como una página estática, sin framework ni servidor de aplicación.</dd>
+            <dt>Web Audio API</dt>
+            <dd>El navegador sintetiza los instrumentos y la percusión. Su reloj permite programar los ataques y mezclar la ejecución, el acompañamiento y la reproducción de una toma.</dd>
+            <dt>SVG y formatos musicales</dt>
+            <dd>La partitura se dibuja con SVG para seguir siendo legible a distintos anchos. Una toma guarda los tiempos tocados para el replay y la exportación. La cuadrícula de corcheas o semicorcheas solo se aplica al dibujo.</dd>
+            <dt>Playwright</dt>
+            <dd>En desarrollo, permite probar en Chromium el teclado, el audio y la importación y exportación de archivos. La app servida usa las APIs nativas del navegador y funciona localmente.</dd>
+          </dl>
         </section>
       </div>
-      <aside class="side" aria-label="Acompañamiento y tomas">
-        <section class="card panel">
-          <div class="section-heading"><h2>Acompañamiento</h2></div>
-          <label>Ritmo <select id="rhythm"></select></label>
-          <div class="rhythm-buttons">
-            <button id="rhythm-play" class="primary" type="button">Arrancar</button>
-            <button id="mute" class="outline" type="button" aria-pressed="false">Silenciar</button>
-          </div>
-          <label class="volume-label" for="volume">Volumen <output id="volume-value" for="volume">45%</output></label>
-          <input id="volume" type="range" min="0" max="100" value="45">
-        </section>
-        <section class="card panel take-panel" aria-labelledby="takes-title">
-          <div class="section-heading"><h2 id="takes-title">Tomas</h2><span class="count" id="take-count" aria-label="Cantidad de tomas">0</span></div>
-          <p id="empty-takes" class="empty">Guardá una línea para volver a verla o reproducirla.</p>
-          <ol id="takes"></ol>
-          <div class="files">
-            <label>Formato <select id="format"><option value="txt">Texto · .txt</option><option value="mid">MIDI · .mid</option><option value="sbp">Partitura · .sbp</option></select></label>
-            <div class="file-actions">
-              <button id="import" class="outline" type="button">Importar</button>
-              <button id="export" class="outline" type="button" disabled>Exportar</button>
-            </div>
-            <input type="file" id="file" hidden>
-            <p id="file-hint">Texto exporta todas las tomas. MIDI y partitura usan la toma seleccionada.</p>
-          </div>
-        </section>
-      </aside>
-    </div>
-    <p id="status" role="status" class="status"></p>
+      <p class="about-license">Código bajo licencia MIT. Documentación del repositorio bajo CC BY 4.0.</p>
+    </section>
   </main>
   <footer><span>SoundBoard Piano</span><span>Sesión local · Las tomas se conservan hasta cerrar o recargar la página.</span></footer>
 </body>
