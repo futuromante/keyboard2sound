@@ -30,6 +30,7 @@ button { min-height: 40px; border: 1px solid transparent; border-radius: 8px; pa
 .signal { width: .55rem; height: .55rem; border-radius: 50%; background: #ffdade; }
 [data-running="true"] .signal { background: #338358; }
 main, footer { width: min(92vw, 1290px); margin-inline: auto; }
+footer a { color: inherit; text-underline-offset: .14em; }
 .intro { margin: 1.75rem 0 1.4rem; }
 .eyebrow { font-size: .69rem; letter-spacing: .16em; font-weight: 750; color: var(--accent); margin: 0 0 .25rem; }
 h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; margin: 0; line-height: 1.06; }
