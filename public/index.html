@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f3eb">
+  <meta name="description" content="Un piano local para tocar, escribir y ver tu interpretación en el pentagrama.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./modules/app.js"></script>
+  <title>SoundBoard Piano</title>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">♬</span>
+      <span>SoundBoard <strong>Piano</strong></span>
+    </div>
+    <button id="audio" class="pill primary" type="button"><span class="signal" aria-hidden="true"></span><span id="audio-label">Activar audio</span></button>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">CUADERNO DE INTERPRETACIÓN</p>
+      <h1>De las teclas<br class="compact-break"> al pentagrama<span>.</span></h1>
+      <p>Tocá, escribí y escuchá cómo queda tu interpretación.</p>
+    </div>
+    <div class="workspace">
+      <div class="studio">
+        <section class="card instrument" aria-label="Piano">
+          <div class="toolbar instrument-bar">
+            <label>Instrumento <select id="instrument"></select></label>
+            <label>Tempo <span class="field number-field"><input id="tempo" type="number" inputmode="numeric" min="40" max="240" value="108"><small>BPM</small></span></label>
+            <label>Cuantización <select id="subdivision"><option value="2">Corcheas</option><option value="4" selected>Semicorcheas</option></select></label>
+          </div>
+          <div class="keyboard-case">
+            <div class="octaves" aria-hidden="true"><span>Do4 — Si4</span><span>Do5 — Si5</span></div>
+            <div class="piano" id="piano" role="group" aria-label="Dos octavas de piano"></div>
+          </div>
+          <div class="capture">
+            <label for="line">Línea en vivo</label>
+            <div class="capture-row">
+              <input id="line" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribí o tocá desde acá" aria-describedby="capture-hint">
+              <button id="finish" class="outline" type="button">Guardar toma <kbd>↵</kbd></button>
+            </div>
+            <p id="capture-hint">Las letras y los números del piano también tocan notas.</p>
+          </div>
+        </section>
+        <section class="card sheet" aria-labelledby="score-title">
+          <div class="section-heading">
+            <div><p class="eyebrow">PARTITURA</p><h2 id="score-title">En vivo</h2></div>
+            <button id="live" class="outline" type="button" hidden>Volver a la toma en vivo</button>
+          </div>
+          <div id="score" class="score" aria-label="Pentagrama"></div>
+        </section>
+      </div>
+      <aside class="side" aria-label="Acompañamiento y tomas">
+        <section class="card panel">
+          <div class="section-heading"><h2>Acompañamiento</h2></div>
+          <label>Ritmo <select id="rhythm"></select></label>
+          <div class="rhythm-buttons">
+            <button id="rhythm-play" class="primary" type="button">Arrancar</button>
+            <button id="mute" class="outline" type="button" aria-pressed="false">Silenciar</button>
+          </div>
+          <label class="volume-label" for="volume">Volumen <output id="volume-value" for="volume">45%</output></label>
+          <input id="volume" type="range" min="0" max="100" value="45">
+        </section>
+        <section class="card panel take-panel" aria-labelledby="takes-title">
+          <div class="section-heading"><h2 id="takes-title">Tomas</h2><span class="count" id="take-count" aria-label="Cantidad de tomas">0</span></div>
+          <p id="empty-takes" class="empty">Guardá una línea para volver a verla o reproducirla.</p>
+          <ol id="takes"></ol>
+          <div class="files">
+            <label>Formato <select id="format"><option value="txt">Texto · .txt</option><option value="mid">MIDI · .mid</option><option value="sbp">Partitura · .sbp</option></select></label>
+            <div class="file-actions">
+              <button id="import" class="outline" type="button">Importar</button>
+              <button id="export" class="outline" type="button" disabled>Exportar</button>
+            </div>
+            <input type="file" id="file" hidden>
+            <p id="file-hint">Texto exporta todas las tomas. MIDI y partitura usan la toma seleccionada.</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+    <p id="status" role="status" class="status"></p>
+  </main>
+  <footer><span>SoundBoard Piano</span><span>Sesión local · Las tomas se conservan hasta cerrar o recargar la página.</span></footer>
+</body>
+</html>
