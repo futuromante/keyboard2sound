@@ -55,6 +55,9 @@ try {
   assert.equal((await page.goto(address)).status(), 200);
   assert.equal(await page.locator(".white").count(), 14);
   assert.equal(await page.locator(".black").count(), 10);
+  for (const [code, label] of [["KeyZ", "Do4 · Z"], ["KeyS", "Do♯4 · S"], ["KeyQ", "Do5 · Q"], ["Digit2", "Do♯5 · 2"]]) {
+    assert.equal(await page.locator(`[data-code="${code}"]`).getAttribute("aria-label"), label);
+  }
   assert.equal(await page.locator("#instrument option").count(), 10);
   assert.equal(await page.locator("#rhythm option").count(), 10);
   await page.locator("#audio").click();
@@ -147,7 +150,7 @@ try {
   await page.keyboard.press("Enter");
   const remappedTake = await page.locator("#takes li").count() - 1;
   await page.locator("#take-view-" + remappedTake).click();
-  await page.locator('.score-note[data-midi="60"]').waitFor();
+  await page.locator('.score-note[data-midi="72"]').waitFor();
 
   await line.click();
   await page.keyboard.down("u");
@@ -170,19 +173,19 @@ try {
   await page.keyboard.press("Control+ArrowRight");
   assert.equal(await register.textContent(), "Do6–Si7");
   assert.ok(await page.locator("#octave-up").isDisabled());
-  await page.keyboard.press("m");
+  await page.keyboard.press("u");
   for (let i = 0; i < 7; i++) await page.keyboard.press("Control+ArrowLeft");
   assert.equal(await register.textContent(), "Do0–Si1");
   assert.ok(await page.locator("#octave-down").isDisabled());
-  await page.locator('[data-code="KeyQ"]').click();
-  assert.equal(await line.inputValue(), "qqm");
+  await page.locator('[data-code="KeyZ"]').click();
+  assert.equal(await line.inputValue(), "qqu");
 
   await page.getByRole("tab", { name: "Sobre el proyecto" }).click();
   assert.ok(await page.getByRole("heading", { name: "Cómo está hecho" }).isVisible());
   assert.equal(await line.isVisible(), false);
   await page.keyboard.press("ArrowLeft");
   assert.equal(await page.getByRole("tab", { name: "Piano" }).getAttribute("aria-selected"), "true");
-  assert.equal(await line.inputValue(), "qqm");
+  assert.equal(await line.inputValue(), "qqu");
   assert.equal(await register.textContent(), "Do0–Si1");
   await page.locator("#finish").click();
   await page.locator("#format").selectOption("sbp");
@@ -190,8 +193,8 @@ try {
   await page.locator("#export").click();
   const registerFile = await registerDownload;
   const registerTake = decodeScore((await readFile(await registerFile.path())).toString());
-  assert.equal(registerTake.text, "qqm");
-  assert.deepEqual(registerTake.notes.map(note => note.pitch), [60, 72, 107, 12]);
+  assert.equal(registerTake.text, "qqu");
+  assert.deepEqual(registerTake.notes.map(note => note.pitch), [72, 84, 107, 12]);
   assert.ok(registerTake.notes[0].end - registerTake.notes[0].start >= 150);
 
   const mobile = await browser.newPage({ viewport: { width: 320, height: 840 }, hasTouch: true, isMobile: true });
@@ -207,12 +210,12 @@ try {
     });
   });
   await mobile.goto(address);
-  await mobile.getByRole("button", { name: "Do4 · A", exact: true }).waitFor();
+  await mobile.getByRole("button", { name: "Do5 · A", exact: true }).waitFor();
   await mobile.evaluate(() => window.dispatchEvent(new Event("change-test-layout")));
-  await mobile.getByRole("button", { name: "Do4 · Q", exact: true }).waitFor();
+  await mobile.getByRole("button", { name: "Do5 · Q", exact: true }).waitFor();
   await mobile.locator("#audio").tap();
   await mobile.locator("#octave-down").tap();
-  await mobile.getByRole("button", { name: "Do3 · Q", exact: true }).waitFor();
+  await mobile.getByRole("button", { name: "Do4 · Q", exact: true }).waitFor();
   await mobile.locator('[data-code="KeyW"]').tap();
   await mobile.locator("#finish").tap();
   assert.equal(await mobile.locator("#take-count").textContent(), "1");
@@ -229,7 +232,7 @@ try {
   await native.locator("#audio").click();
   await native.waitForFunction(() => document.querySelector("#audio").dataset.running === "true");
   await native.locator("#line").press("q");
-  await native.locator('.score-note[data-midi="60"]').waitFor();
+  await native.locator('.score-note[data-midi="72"]').waitFor();
 
   const audioSignals = await native.evaluate(async () => {
     const { AudioEngine, INSTRUMENTS } = await import("./modules/audio.js");

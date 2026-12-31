@@ -83,8 +83,8 @@ function updateKeys() {
   for (const key of KEYS) {
     const button = keyButtons.get(key.index)!;
     const label = button.querySelector(".key-label")?.textContent;
-    const name = percussion ? DRUMS[key.index].name : key.name + (firstOctave + key.octave);
-    const pitch = percussion ? drumNote(key.index) : transposedPitch(key);
+    const name = percussion ? DRUMS[key.drumIndex].name : key.name + (firstOctave + key.octave);
+    const pitch = percussion ? drumNote(key.drumIndex) : transposedPitch(key);
     button.dataset.active = String(activePitches.has(pitch));
     button.dataset.replay = String(replayPitches.has(pitch));
     button.querySelector(".note-label")!.textContent = percussion ? String(pitch) : name;
@@ -100,8 +100,8 @@ function transposedPitch(key: (typeof KEYS)[number]) {
 function updateRegister() {
   const percussion = currentInstrument().channel === 9;
   byId("octave-range").textContent = percussion ? "Percusión" : `Do${firstOctave}–Si${firstOctave + 1}`;
-  byId("octave-first").textContent = percussion ? "Kit MIDI 36–47" : `Do${firstOctave} — Si${firstOctave}`;
-  byId("octave-second").textContent = percussion ? "Kit MIDI 48–59" : `Do${firstOctave + 1} — Si${firstOctave + 1}`;
+  byId("octave-first").textContent = percussion ? "Kit MIDI 48–59" : `Do${firstOctave} — Si${firstOctave}`;
+  byId("octave-second").textContent = percussion ? "Kit MIDI 36–47" : `Do${firstOctave + 1} — Si${firstOctave + 1}`;
   piano.setAttribute("aria-label", percussion ? "Kit de percusión General MIDI" : `Piano de Do${firstOctave} a Si${firstOctave + 1}`);
   octaveDown.disabled = percussion || firstOctave === OCTAVES.first;
   octaveUp.disabled = percussion || firstOctave === OCTAVES.last - 1;
@@ -191,7 +191,7 @@ function playKey(id: string, index: number, time: number) {
   const key = KEYS[index];
   const { program, channel } = currentInstrument();
   const start = fromStart(time);
-  const note: Note = { pitch: channel === 9 ? drumNote(index) : transposedPitch(key), start, end: start + 1, velocity: 97, program, channel };
+  const note: Note = { pitch: channel === 9 ? drumNote(key.drumIndex) : transposedPitch(key), start, end: start + 1, velocity: 97, program, channel };
   const playing: PlayingKey = { note };
   active.set(id, playing);
   captured.push(note);

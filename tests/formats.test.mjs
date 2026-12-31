@@ -20,8 +20,8 @@ test('texto conserva caracteres y líneas e interpreta corcheas por etiqueta QWE
   const lines = importText(text, 120);
   assert.equal(exportText(lines), text);
   assert.deepEqual(lines.map(line => line.duration), [1500, 0, 500]);
-  assert.deepEqual(lines[0].notes, [note(60, 0, 187.5), note(61, 1250, 1437.5)]);
-  assert.deepEqual(lines[2].notes.map(({ pitch }) => pitch), [72, 75]);
+  assert.deepEqual(lines[0].notes, [note(72, 0, 187.5), note(73, 1250, 1437.5)]);
+  assert.deepEqual(lines[2].notes.map(({ pitch }) => pitch), [60, 63]);
   assert.equal(exportText(importText('Q\r\nZ\r', 120)), 'Q\nZ\n');
 });
 

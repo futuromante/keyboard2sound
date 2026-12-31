@@ -42,7 +42,7 @@ En un celular conectado a la misma red privada, serví el build con `python3 -m 
 ## Tocar, escribir y guardar
 
 1. Pulsá **Activar audio** y hacé foco en **Línea en vivo**. También podés tocar el piano mostrado en pantalla.
-2. Probá un acorde con **Q E T**, una tecla negra con **2**, y la segunda octava con **Z** o **S**. El campo de texto recibe la entrada nativa del navegador, incluido el carácter de la distribución activa. Los atajos, la edición del texto y la composición siguen a cargo del control nativo. Las notas se producen solo con las posiciones asignadas dentro del campo o al tocar el piano.
+2. Probá un acorde con **Z C B**, una tecla negra con **S**, y la octava más aguda con **Q** o **2**. El campo de texto recibe la entrada nativa del navegador, incluido el carácter de la distribución activa. Los atajos, la edición del texto y la composición siguen a cargo del control nativo. Las notas se producen solo con las posiciones asignadas dentro del campo o al tocar el piano.
 3. Usá **Enter** o **Guardar toma** para cerrar la línea. Enter sobre una línea vacía sin notas se ignora. Elegí una toma de la lista para ver su partitura. Volvé a la interpretación con **Volver a la toma en vivo** o tocando una nota.
 4. Usá **Reproducir** para escuchar una toma. Podés seguir escribiendo y tocando. **Detener** o **Escape** desde Línea en vivo detienen el replay.
 5. Ajustá el ritmo, el tempo y el volumen del acompañamiento. **Silenciar** baja a cero su bus de audio y mantiene el pulso. La toma guarda tus notas y el programa elegido en cada ataque. Exportá antes de recargar o cerrar.
@@ -57,12 +57,12 @@ La pestaña **Sobre el proyecto** incluye una práctica y explica las decisiones
 
 | Octava | Blancas, de Do a Si | Negras, de Do♯ a La♯ |
 |---|---|---|
-| Do4–Si4 | Q W E R T Y U | 2 3 5 6 7 |
-| Do5–Si5 | Z X C V B N M | S D G H J |
+| Do4–Si4 (fila inferior) | Z X C V B N M | S D G H J |
+| Do5–Si5 (fila superior) | Q W E R T Y U | 2 3 5 6 7 |
 
 Cada nota usa `KeyboardEvent.code`. La etiqueta parte de QWERTY, se actualiza con `navigator.keyboard.getLayoutMap()` si está disponible, y se aprende de `event.key` al tocar posiciones sin modificadores. La consulta se refresca al volver a la ventana y cuando el navegador emite el evento de cambio. En navegadores sin esa API, las posiciones se actualizan a medida que volvés a tocarlas. Las etiquetas muestran las teclas base. Según la distribución, Shift o AltGr pueden cambiar lo que aparece en el texto.
 
-Para comprobar un cambio real, alterná entre QWERTY y AZERTY en el sistema. Volvé a la página y pulsá la posición física donde estaba Q. Debería sonar Do4 mientras la etiqueta pasa a A y el texto agrega una a. Repetí con Z y con la posición del 2. Si una combinación de tres teclas no reporta el tercer carácter ni ilumina la tecla, probá esas teclas por separado y luego otro acorde. Muchos teclados limitan ciertas combinaciones por su matriz. El piano táctil y el mouse permiten probar esas posiciones por separado.
+Para comprobar un cambio real, alterná entre QWERTY y AZERTY en el sistema. Volvé a la página y pulsá la posición física donde estaba Q. Debería sonar Do5 mientras la etiqueta pasa a A y el texto agrega una a. Repetí con Z y con la posición del 2. Si una combinación de tres teclas no reporta el tercer carácter ni ilumina la tecla, probá esas teclas por separado y luego otro acorde. Muchos teclados limitan ciertas combinaciones por su matriz. El piano táctil y el mouse permiten probar esas posiciones por separado.
 
 ## Formatos
 
@@ -82,7 +82,7 @@ Guardá el siguiente ejemplo como `acorde.sbp` en UTF-8:
 SBP 1
 tempo 120
 duracion 1700
-texto "qet2"
+texto "zcbs"
 nota 0 430 1 0 95 C4 E4 G4
 silencio 430 320
 nota 750 200 1 0 92 C#4
@@ -94,7 +94,7 @@ nota 1100 600 1 40 85 A4
 - `duracion ms` es opcional y puede fijar el final de la toma, incluido un silencio final. `texto "…"` es una cadena JSON opcional.
 - `nota inicio_ms duracion_ms canal programa velocidad altura [altura …]` admite acordes. Los canales van de 1 a 16, programas de 0 a 127 y velocidades de 1 a 127. Las alturas son números MIDI de 0 a 127 o nombres como `C4`, `F#4`, `Eb4`. Do4 es MIDI 60.
 - `silencio inicio_ms duracion_ms` representa un hueco. Los huecos entre eventos también se deducen automáticamente. Una línea que empieza con punto y coma es un comentario.
-- El canal 10 reserva las alturas MIDI para percusión. El kit en pantalla asigna los 24 golpes GM 36–59, en orden cromático del piano. La partitura los muestra con cruces y número MIDI. La envolvente de un golpe puede terminar antes de que se suelte la tecla.
+- El canal 10 reserva las alturas MIDI para percusión. El kit asigna los golpes GM 36–47 a las posiciones de QWERTYU y sus teclas negras, y los golpes 48–59 a las posiciones de ZXCVBNM y sus teclas negras. La partitura los muestra con cruces y número MIDI. La envolvente de un golpe puede terminar antes de que se suelte la tecla.
 
 ## Cómo funciona y cómo ampliarlo
 
