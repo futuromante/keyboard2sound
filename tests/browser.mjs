@@ -202,7 +202,7 @@ try {
   await mobile.addInitScript(() => {
     const layout = new EventTarget();
     let label = "a";
-    layout.getLayoutMap = async () => new Map([["KeyQ", label]]);
+    layout.getLayoutMap = async () => new Map([["KeyQ", label], ["Digit2", label === "a" ? "é" : "2"]]);
     Object.defineProperty(navigator, "keyboard", { value: layout });
     window.addEventListener("change-test-layout", () => {
       label = "q";
@@ -211,6 +211,15 @@ try {
   });
   await mobile.goto(address);
   await mobile.getByRole("button", { name: "Do5 · A", exact: true }).waitFor();
+  await mobile.locator("#octave-down").tap();
+  await mobile.getByRole("button", { name: "Do4 · A", exact: true }).waitFor();
+  await mobile.locator("#file").setInputFiles({
+    name: "azerty.txt", mimeType: "text/plain", buffer: Buffer.from("aé"),
+  });
+  await mobile.locator('.score-note[data-midi="60"]').first().waitFor();
+  await mobile.locator('.score-note[data-midi="61"]').first().waitFor();
+  assert.equal(await mobile.locator("#take-view-0 span").textContent(), "aé");
+  await mobile.locator("#octave-up").tap();
   await mobile.evaluate(() => window.dispatchEvent(new Event("change-test-layout")));
   await mobile.getByRole("button", { name: "Do5 · Q", exact: true }).waitFor();
   await mobile.locator("#audio").tap();
@@ -218,7 +227,7 @@ try {
   await mobile.getByRole("button", { name: "Do4 · Q", exact: true }).waitFor();
   await mobile.locator('[data-code="KeyW"]').tap();
   await mobile.locator("#finish").tap();
-  assert.equal(await mobile.locator("#take-count").textContent(), "1");
+  assert.equal(await mobile.locator("#take-count").textContent(), "2");
   const example = "SBP 1\ntempo 120\nnota 0 250 1 0 88 C4 E4 G4\nsilencio 250 1150\nnota 1400 3900 1 0 88 F#4\nnota 6300 4000 1 0 88 A5\n";
   await mobile.locator("#file").setInputFiles({ name: "prueba.sbp", mimeType: "text/plain", buffer: Buffer.from(example) });
   await mobile.locator(".score-system").nth(2).waitFor();

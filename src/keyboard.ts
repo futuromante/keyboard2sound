@@ -22,3 +22,7 @@ export const KEYS = [
   }
   return keys;
 })).map((key, index) => ({ ...key, index }));
+
+export function pitchAtOctave(key: (typeof KEYS)[number], firstOctave: number) {
+  return key.pitch + (firstOctave - OCTAVES.initial) * 12;
+}

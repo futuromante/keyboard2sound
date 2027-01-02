@@ -1,6 +1,6 @@
 import { Accompaniment, AudioEngine, DRUMS, INSTRUMENTS, RHYTHMS, drumNote } from "./audio.js";
 import { decodeMidi, decodeScore, encodeMidi, encodeScore, exportText, importText } from "./formats.js";
-import { KEYS, OCTAVES } from "./keyboard.js";
+import { KEYS, OCTAVES, pitchAtOctave } from "./keyboard.js";
 import type { Note, Take } from "./model.js";
 import { renderScore } from "./notation.js";
 
@@ -84,17 +84,13 @@ function updateKeys() {
     const button = keyButtons.get(key.index)!;
     const label = button.querySelector(".key-label")?.textContent;
     const name = percussion ? DRUMS[key.drumIndex].name : key.name + (firstOctave + key.octave);
-    const pitch = percussion ? drumNote(key.drumIndex) : transposedPitch(key);
+    const pitch = percussion ? drumNote(key.drumIndex) : pitchAtOctave(key, firstOctave);
     button.dataset.active = String(activePitches.has(pitch));
     button.dataset.replay = String(replayPitches.has(pitch));
     button.querySelector(".note-label")!.textContent = percussion ? String(pitch) : name;
     button.setAttribute("aria-label", name + " · " + label);
     button.title = name + " · " + label;
   }
-}
-
-function transposedPitch(key: (typeof KEYS)[number]) {
-  return key.pitch + (firstOctave - OCTAVES.initial) * 12;
 }
 
 function updateRegister() {
@@ -191,7 +187,7 @@ function playKey(id: string, index: number, time: number) {
   const key = KEYS[index];
   const { program, channel } = currentInstrument();
   const start = fromStart(time);
-  const note: Note = { pitch: channel === 9 ? drumNote(key.drumIndex) : transposedPitch(key), start, end: start + 1, velocity: 97, program, channel };
+  const note: Note = { pitch: channel === 9 ? drumNote(key.drumIndex) : pitchAtOctave(key, firstOctave), start, end: start + 1, velocity: 97, program, channel };
   const playing: PlayingKey = { note };
   active.set(id, playing);
   captured.push(note);
@@ -260,8 +256,13 @@ for (const key of KEYS) {
   });
 }
 
-function setLabel(index: number, label: string) {
-  keyButtons.get(index)!.querySelector(".key-label")!.textContent = label.length === 1 ? label.toLocaleUpperCase() : label;
+const labelsByCode = new Map<string, string>();
+function setLabel(key: (typeof KEYS)[number], detected?: string) {
+  if (detected === undefined) labelsByCode.delete(key.code);
+  else labelsByCode.set(key.code, detected);
+
+  const label = detected ?? key.label;
+  keyButtons.get(key.index)!.querySelector(".key-label")!.textContent = label.length === 1 ? label.toLocaleUpperCase() : label;
 }
 
 type LayoutKeyboard = {
@@ -271,14 +272,14 @@ type LayoutKeyboard = {
 const layoutKeyboard = (navigator as Navigator & { keyboard?: LayoutKeyboard }).keyboard;
 let layoutRevision = 0;
 let hasLayoutMap = false;
-const observations = new Map<number, string>();
+const observations = new Map<string, string>();
 async function refreshLayout() {
   const revision = ++layoutRevision;
   try {
     const labels = await layoutKeyboard?.getLayoutMap?.();
     if (!labels || revision !== layoutRevision) return;
     hasLayoutMap = true;
-    for (const key of KEYS) setLabel(key.index, labels.get(key.code) || observations.get(key.index) || key.label);
+    for (const key of KEYS) setLabel(key, labels.get(key.code) || observations.get(key.code));
     updateKeys();
   } catch {
     if (revision === layoutRevision) hasLayoutMap = false;
@@ -305,9 +306,9 @@ line.addEventListener("keydown", event => {
   const key = keysByCode.get(event.code);
   if (!key) return;
   if (printable && !event.shiftKey && !altGraph) {
-    const previous = observations.get(key.index);
-    observations.set(key.index, event.key);
-    setLabel(key.index, event.key);
+    const previous = observations.get(key.code);
+    observations.set(key.code, event.key);
+    setLabel(key, event.key);
     if (hasLayoutMap && previous && previous !== event.key) void refreshLayout();
   }
   if (!event.repeat) playKey("keyboard:" + event.code, key.index, eventTime(event));
@@ -524,6 +525,11 @@ byId("import").addEventListener("click", () => {
   file.accept = extensions[format.value];
   file.click();
 });
+async function importPlainText(source: File, octave: number, tempo: number) {
+  const [text] = await Promise.all([source.text(), refreshLayout()]);
+  return importText(text, tempo, { firstOctave: octave, labelsByCode });
+}
+
 file.addEventListener("change", async () => {
   const importedFile = file.files?.[0];
   file.value = "";
@@ -535,7 +541,7 @@ file.addEventListener("change", async () => {
       ? [decodeMidi(await importedFile.arrayBuffer())]
       : extension === "sbp"
         ? [decodeScore(await importedFile.text())]
-        : importText(await importedFile.text(), bpm());
+        : await importPlainText(importedFile, firstOctave, bpm());
     if (!imported.length) throw new Error("El archivo no contiene tomas.");
     for (const take of imported) {
       takes.push(take);

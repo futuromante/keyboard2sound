@@ -51,7 +51,7 @@ En un celular conectado a la misma red local, serví el build con `python3 -m ht
 
 ### Registro y pestaña del proyecto
 
-Se ven dos octavas a la vez. Con **−** y **+**, o con **Ctrl+←** y **Ctrl+→** desde Línea en vivo o el piano, podés desplazarlas de a una octava. El rango completo va de Do0 a Si7, con inicio en Do4–Si5. Si sostenés una nota mientras cambiás el registro, conserva su altura y se suelta con la misma tecla. El kit de batería mantiene sus números MIDI 36–59. Los archivos TXT se siguen interpretando en el registro inicial. Usá MIDI o SBP para guardar la altura exacta de una toma.
+Se ven dos octavas a la vez. Con **−** y **+**, o con **Ctrl+←** y **Ctrl+→** desde Línea en vivo o el piano, podés desplazarlas de a una octava. El rango completo va de Do0 a Si7, con inicio en Do4–Si5. Si sostenés una nota mientras cambiás el registro, conserva su altura y se suelta con la misma tecla. El kit de batería mantiene sus números MIDI 36–59. Usá MIDI o SBP para guardar la altura exacta de una toma.
 
 La pestaña **Sobre el proyecto** incluye una práctica y explica las decisiones técnicas. Podés volver al piano con la toma en curso.
 
@@ -70,11 +70,15 @@ Para comprobar un cambio real, alterná entre QWERTY y AZERTY en el sistema. Vol
 
 | Extensión | Exportación | Importación |
 |---|---|---|
-| `.txt` | Una línea por toma, con el texto escrito. | Cada línea se interpreta con piano a corcheas al BPM actual. Las etiquetas QWERTY se comparan sin distinguir mayúsculas. Cada carácter Unicode ocupa un paso y cada nota suena el 75% del paso. Los caracteres sin nota producen silencio. |
+| `.txt` | Una línea por toma, con el texto escrito. | Cada línea se interpreta con piano a corcheas al BPM actual, con la distribución detectada y las octavas visibles al importar. Cada carácter Unicode ocupa un paso y cada nota suena el 75% del paso. Los caracteres sin nota producen silencio. |
 | `.mid` | Toma seleccionada, SMF 0 a 960 pulsos por negra. Preserva ataques, duraciones, acordes, programas, tempo y percusión, con redondeo al pulso MIDI. | Lee SMF 0 y 1 con división PPQ. Consolida pistas en una línea temporal y conserva el mapa de tempo. El lector omite pedales, controladores, bends y metadatos. |
 | `.sbp` | Toma seleccionada con texto, eventos precisos, silencios y tempo. | La misma gramática permite escribir y editar una partitura en texto plano. |
 
 Los archivos se importan localmente, con un máximo de 8 MB por archivo. MIDI guarda los datos musicales. El texto escrito se conserva en TXT o SBP.
+
+Al importar TXT se comparan las etiquetas base del teclado sin distinguir mayúsculas. Se usan las posiciones informadas por el navegador o aprendidas al tocar, y QWERTY como respaldo para las posiciones que aún no se conocen. Si una etiqueta detectada coincide con una de respaldo, se usa la detectada. Por ejemplo, en AZERTY la posición física de `Q` se etiqueta `A` y al importar una `a` toca Do5 en el registro inicial, o Do6 si subiste una octava. El TXT se importa como piano. Si seleccionaste batería, se usa el último registro melódico.
+
+El TXT sigue siendo texto plano, sin cabecera, y los archivos anteriores se pueden importar del mismo modo. Las notas resultantes dependen del teclado y el registro al importar. Usá MIDI o SBP si necesitás conservar alturas y duraciones exactas.
 
 ### Partitura textual SBP 1
 

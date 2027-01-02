@@ -25,6 +25,22 @@ test('texto conserva caracteres y líneas e interpreta corcheas por etiqueta QWE
   assert.equal(exportText(importText('Q\r\nZ\r', 120)), 'Q\nZ\n');
 });
 
+test('texto plano importa ambas filas en el registro elegido', () => {
+  const [take] = importText('z2', 120, { firstOctave: 5 });
+  assert.equal(take.text, 'z2');
+  assert.deepEqual(take.notes, [note(72, 0, 187.5), note(85, 250, 437.5)]);
+});
+
+test('texto plano interpreta etiquetas AZERTY y prioriza las detectadas sobre el respaldo', () => {
+  const labelsByCode = new Map([['KeyQ', 'a'], ['KeyZ', 'w'], ['Digit2', 'é']]);
+  const [take] = importText('AéWq2zB', 120, { firstOctave: 3, labelsByCode });
+  assert.equal(take.text, 'AéWq2zB');
+  assert.equal(take.duration, 1750);
+  assert.deepEqual(take.notes, [
+    note(60, 0, 187.5), note(61, 250, 437.5), note(48, 500, 687.5), note(55, 1500, 1687.5),
+  ]);
+});
+
 test('partitura textual conserva acordes, silencios, texto, percusión y cambios de tempo', () => {
   const source = { ...take, tempos: [{ time: 0, bpm: 120 }, { time: 500, bpm: 90 }] };
   const text = encodeScore(source);

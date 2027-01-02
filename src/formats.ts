@@ -1,21 +1,37 @@
-import { KEYS } from './keyboard.js';
+import { KEYS, OCTAVES, pitchAtOctave } from './keyboard.js';
 import type { Note, Take } from './model.js';
 
 const PPQ = 960;
 const DRUM_CHANNEL = 9;
 const MAX_DELTA = 0x0fffffff;
-const pitchesByKey = new Map(KEYS.map(key => [key.label.toLowerCase(), key.pitch]));
+interface TextKeyboard {
+  firstOctave?: number;
+  labelsByCode?: ReadonlyMap<string, string>;
+}
 
 export function exportText(takes: Take[]): string {
   return takes.map(take => take.text).join('\n');
 }
 
-export function importText(text: string, bpm: number): Take[] {
+export function importText(text: string, bpm: number, keyboard: TextKeyboard = {}): Take[] {
+  const { firstOctave = OCTAVES.initial, labelsByCode } = keyboard;
+  const detectedPitches = new Map<string, number>();
+  const fallbackPitches = new Map<string, number>();
+  for (const key of KEYS) {
+    const detected = labelsByCode?.get(key.code);
+    const label = detected ?? key.label;
+    if ([...label].length !== 1) continue;
+    const pitches = detected === undefined ? fallbackPitches : detectedPitches;
+    const character = label.toLowerCase();
+    if (!pitches.has(character)) pitches.set(character, pitchAtOctave(key, firstOctave));
+  }
+
   const step = 30000 / bpm;
   return text.split(/\r\n|\r|\n/).map(line => {
     const characters = [...line];
     const notes = characters.flatMap((character, index) => {
-      const pitch = pitchesByKey.get(character.toLowerCase());
+      const label = character.toLowerCase();
+      const pitch = detectedPitches.get(label) ?? fallbackPitches.get(label);
       if (pitch === undefined) return [];
       return [{ pitch, start: index * step, end: (index + 0.75) * step, velocity: 88, program: 0, channel: 0 }];
     });
