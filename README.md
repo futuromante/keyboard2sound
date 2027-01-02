@@ -1,6 +1,8 @@
 # SoundBoard Piano
 
-**keyboard2sound** · Teclado sonoro en app web.
+**keyboard2sound** · Teclado sonoro en app web con código público.
+
+**[Abrir la demo en GitHub Pages](https://futuromante.github.io/keyboard2sound/)**
 
 Piano web para tocar, escribir y leer la interpretación en un pentagrama. Funciona desde un servidor estático y conserva las tomas en la memoria de la pestaña.
 
@@ -26,7 +28,7 @@ npm run build
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-Para clonar el repositorio privado con una cuenta autorizada:
+Para clonar el repositorio público:
 
 ```sh
 git clone https://github.com/futuromante/keyboard2sound.git
@@ -37,7 +39,7 @@ npm run build
 
 Para modificar el código, ejecutá `npm run dev` y abrí [http://127.0.0.1:5173](http://127.0.0.1:5173). El servidor recompila TypeScript y copia HTML y CSS al guardarlos. Recargá la pestaña para ver los cambios. `PORT` configura el puerto de desarrollo.
 
-En un celular conectado a la misma red privada, serví el build con `python3 -m http.server 8080 --directory dist` y abrí `http://IP-DE-LA-COMPUTADORA:8080`. Usá el piano táctil para tocar y el campo Línea en vivo para escribir. La detección automática del layout depende del navegador y puede requerir localhost o HTTPS. El build admite una ruta como `/soundboard-piano/` porque todos los recursos usan rutas relativas. Después de cargarlo, la app funciona sin servicios externos ni cuenta.
+En un celular conectado a la misma red local, serví el build con `python3 -m http.server 8080 --directory dist` y abrí `http://IP-DE-LA-COMPUTADORA:8080`. Usá el piano táctil para tocar y el campo Línea en vivo para escribir. La detección automática del layout depende del navegador y puede requerir localhost o HTTPS. El build admite una ruta como `/soundboard-piano/` porque todos los recursos usan rutas relativas. Después de cargarlo, la app funciona sin servicios externos ni cuenta.
 
 ## Tocar, escribir y guardar
 
